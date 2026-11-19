@@ -23,14 +23,14 @@
 
 ```
 
-![Задание 1](./img/1.png);
-![Задание 1](./img/2.png);
-![Задание 1](./img/3.png);
-![Задание 1](./img/4.png);
-![Задание 1](./img/5.png);
-![Задание 1](./img/6.png);
-![Задание 1](./img/7.png);
-![Задание 1](./img/8.png);
+![Задание 1](./img/zd_1/1.png);
+![Задание 1](./img/zd_1/2.png);
+![Задание 1](./img/zd_1/3.png);
+![Задание 1](./img/zd_1/4.png);
+![Задание 1](./img/zd_1/5.png);
+![Задание 1](./img/zd_1/6.png);
+![Задание 1](./img/zd_1/7.png);
+![Задание 1](./img/zd_1/8.png);
 
 
 ##Задание 2
@@ -40,10 +40,10 @@
 Проверьте terraform plan. Изменений быть не должно.
 
 ## Решение
+Создан файл variables.tf: все значения для yandex_compute_image и yandex_compute_instance вынесены в переменные с префиксом vm_web_, для каждой указан type и default (с прежними значениями из main.tf). В main.tf хардкоды заменены на var.vm_web_*. Проверка: terraform plan → «No changes. Your infrastructure matches the configuration.»
 
 
-
-
+![Задание 2](./img/zd_2/1.png);
 
 ##Задание 3
 
@@ -52,6 +52,11 @@
 Примените изменения.
 
 ## Решение
+
+По заданию предполагались зоны ru-central1-a / ru-central1-b. В процессе выполнения команда возвращала Zone ru-central1-b is not available. Для всех ресурсов была использована зона ru-central1-a.
+
+![Задание 3](./img/zd_3/1.png);
+![Задание 3](./img/zd_3/2.png);
 
 
 
@@ -62,7 +67,7 @@
 В качестве решения приложите вывод значений ip-адресов команды terraform output.
 
 ## Решение
-
+![Задание 4](./img/zd_4/1.png);
 
 ##Задание 5
 
@@ -71,6 +76,10 @@
 Примените изменения.
 
 ## Решение
+
+![Задание 5](./img/zd_5/1.png);
+![Задание 5](./img/zd_5/2.png);
+![Задание 5](./img/zd_5/3.png);
 
 
 ##Задание 6
@@ -108,3 +117,16 @@ metadata = {
 Проверьте terraform plan. Изменений быть не должно.
 
 ## Решение
+
+
+
+Отдельные переменные *_cores, *_memory, *_core_fraction заменены на одну vms_resources (map(object(...))) с конфигами web / db. Добавлено поле preemptible.
+Создана отдельная общая переменная vms_metadata (map(string)), которая используется в обоих ресурсах (metadata = var.vms_metadata). Ключи без дефисов (serial_port_enable, ssh_keys), значения — строки.
+Неиспользуемые переменные закомментированы; все значения из .tfvars согласованы с объявлениями (нет «undeclared variable»).
+
+terraform plan → terraform apply → terraform output vm_instances_info.
+
+
+![Задание 6](./img/zd_6/1.png);
+![Задание 6](./img/zd_6/2.png);
+![Задание 6](./img/zd_6/3.png);

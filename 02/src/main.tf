@@ -1,41 +1,53 @@
+terraform {
+  required_providers {
+    yandex = {
+      source = "yandex-cloud/yandex"
+    }
+  }
+}
+
+provider "yandex" {
+  cloud_id            = var.cloud_id
+  folder_id           = var.folder_id
+  zone                = var.default_zone
+  service_account_key_file = var.service_account_key_file
+}
+
 resource "yandex_vpc_network" "develop" {
   name = var.vpc_name
 }
+
 resource "yandex_vpc_subnet" "develop" {
-  name           = var.vpc_name
+  name           = "develop-vpc"
   zone           = var.default_zone
   network_id     = yandex_vpc_network.develop.id
   v4_cidr_blocks = var.default_cidr
 }
 
-
 data "yandex_compute_image" "ubuntu" {
   family = "ubuntu-2004-lts"
 }
-resource "yandex_compute_instance" "platform" {
-  name        = "netology-develop-platform-web"
-  platform_id = "standart-v4"
-  resources {
-    cores         = 1
-    memory        = 1
-    core_fraction = 5
+
+output "vpc" {
+  value = {
+    id   = yandex_vpc_network.develop.id
+    name = yandex_vpc_network.develop.name
   }
-  boot_disk {
-    initialize_params {
-      image_id = data.yandex_compute_image.ubuntu.image_id
+}
+
+output "subnets" {
+  value = {
+    develop = {
+      id          = yandex_vpc_subnet.develop.id
+      name        = yandex_vpc_subnet.develop.name
+      cidr        = yandex_vpc_subnet.develop.v4_cidr_blocks
+      zone        = yandex_vpc_subnet.develop.zone
+    }
+    develop_b = {
+      id          = yandex_vpc_subnet.develop_b.id
+      name        = yandex_vpc_subnet.develop_b.name
+      cidr        = yandex_vpc_subnet.develop_b.v4_cidr_blocks
+      zone        = yandex_vpc_subnet.develop_b.zone
     }
   }
-  scheduling_policy {
-    preemptible = true
-  }
-  network_interface {
-    subnet_id = yandex_vpc_subnet.develop.id
-    nat       = true
-  }
-
-  metadata = {
-    serial-port-enable = 1
-    ssh-keys           = "ubuntu:${var.vms_ssh_root_key}"
-  }
-
 }
