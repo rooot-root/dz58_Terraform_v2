@@ -1,9 +1,28 @@
 # --- Подсеть для второй ВМ ---
 resource "yandex_vpc_subnet" "develop_b" {
   name           = "develop-b"
-  zone           = local.zone_db
+  zone           = var.vm_db_zone
   network_id     = yandex_vpc_network.develop.id
   v4_cidr_blocks = ["172.16.0.0/24"]
+}
+
+# --- Группа безопасности для SSH ---
+resource "yandex_vpc_security_group" "ssh" {
+  name       = "ssh-allow"
+  network_id = yandex_vpc_network.develop.id
+
+  ingress {
+    protocol       = "TCP"
+    description    = "SSH"
+    v4_cidr_blocks = ["0.0.0.0/0"]
+    port           = 22
+  }
+
+  egress {
+    protocol       = "ANY"
+    description    = "All outbound"
+    v4_cidr_blocks = ["0.0.0.0/0"]
+  }
 }
 
 data "yandex_compute_image" "web" {
@@ -11,9 +30,10 @@ data "yandex_compute_image" "web" {
 }
 
 resource "yandex_compute_instance" "web" {
-  name        = local.vm_web_name
-  platform_id = local.platform_id_web
-  zone        = local.zone_web
+  name                      = local.vm_web_name
+  platform_id               = var.vm_web_platform_id
+  zone                      = var.vm_web_zone
+  allow_stopping_for_update = true
 
   resources {
     core_fraction = var.vms_resources["web"].core_fraction
@@ -23,9 +43,9 @@ resource "yandex_compute_instance" "web" {
 
   boot_disk {
     initialize_params {
-      image_id    = data.yandex_compute_image.web.image_id
-      type        = var.vms_resources["web"].hdd_type
-      size        = var.vms_resources["web"].hdd_size
+      image_id = data.yandex_compute_image.web.image_id
+      type     = var.vms_resources["web"].hdd_type
+      size     = var.vms_resources["web"].hdd_size
     }
   }
 
@@ -34,8 +54,9 @@ resource "yandex_compute_instance" "web" {
   }
 
   network_interface {
-    subnet_id = yandex_vpc_subnet.develop.id
-    nat       = true
+    subnet_id          = yandex_vpc_subnet.develop.id
+    nat                = true
+    security_group_ids = [yandex_vpc_security_group.ssh.id]
   }
 
   metadata = var.vms_metadata
@@ -46,9 +67,10 @@ data "yandex_compute_image" "db" {
 }
 
 resource "yandex_compute_instance" "db" {
-  name        = local.vm_db_name
-  zone        = local.zone_db
-  platform_id = local.platform_id_db
+  name                      = local.vm_db_name
+  zone                      = var.vm_db_zone
+  platform_id               = var.vm_db_platform_id
+  allow_stopping_for_update = true
 
   resources {
     core_fraction = var.vms_resources["db"].core_fraction
@@ -58,9 +80,9 @@ resource "yandex_compute_instance" "db" {
 
   boot_disk {
     initialize_params {
-      image_id    = data.yandex_compute_image.db.image_id
-      type        = var.vms_resources["db"].hdd_type
-      size        = var.vms_resources["db"].hdd_size
+      image_id = data.yandex_compute_image.db.image_id
+      type     = var.vms_resources["db"].hdd_type
+      size     = var.vms_resources["db"].hdd_size
     }
   }
 
@@ -69,8 +91,9 @@ resource "yandex_compute_instance" "db" {
   }
 
   network_interface {
-    subnet_id = yandex_vpc_subnet.develop_b.id
-    nat       = true
+    subnet_id          = yandex_vpc_subnet.develop_b.id
+    nat                = true
+    security_group_ids = [yandex_vpc_security_group.ssh.id]
   }
 
   metadata = var.vms_metadata

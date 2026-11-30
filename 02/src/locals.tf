@@ -1,8 +1,4 @@
 locals {
-  zone_web  = "ru-central1-a"
-  zone_db   = "ru-central1-a"
-  vm_web_name = "netology-develop-platform-web"
-  vm_db_name  = "netology-develop-platform-db"
-  platform_id_web = "standard-v3"
-  platform_id_db  = "standard-v3"
+  vm_web_name = "${var.vm_web_name_prefix}-${var.vm_web_name_env}-${var.vm_web_name_suffix}"
+  vm_db_name  = "${var.vm_db_name_prefix}-${var.vm_db_name_env}-${var.vm_db_name_suffix}"
 }

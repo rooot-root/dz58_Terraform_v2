@@ -7,9 +7,9 @@ terraform {
 }
 
 provider "yandex" {
-  cloud_id            = var.cloud_id
-  folder_id           = var.folder_id
-  zone                = var.default_zone
+  cloud_id                 = var.cloud_id
+  folder_id                = var.folder_id
+  zone                     = var.default_zone
   service_account_key_file = var.service_account_key_file
 }
 
@@ -38,16 +38,16 @@ output "vpc" {
 output "subnets" {
   value = {
     develop = {
-      id          = yandex_vpc_subnet.develop.id
-      name        = yandex_vpc_subnet.develop.name
-      cidr        = yandex_vpc_subnet.develop.v4_cidr_blocks
-      zone        = yandex_vpc_subnet.develop.zone
+      id   = yandex_vpc_subnet.develop.id
+      name = yandex_vpc_subnet.develop.name
+      cidr = yandex_vpc_subnet.develop.v4_cidr_blocks
+      zone = yandex_vpc_subnet.develop.zone
     }
     develop_b = {
-      id          = yandex_vpc_subnet.develop_b.id
-      name        = yandex_vpc_subnet.develop_b.name
-      cidr        = yandex_vpc_subnet.develop_b.v4_cidr_blocks
-      zone        = yandex_vpc_subnet.develop_b.zone
+      id   = yandex_vpc_subnet.develop_b.id
+      name = yandex_vpc_subnet.develop_b.name
+      cidr = yandex_vpc_subnet.develop_b.v4_cidr_blocks
+      zone = yandex_vpc_subnet.develop_b.zone
     }
   }
 }
