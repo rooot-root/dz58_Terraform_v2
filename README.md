@@ -150,3 +150,4 @@ terraform plan → terraform apply → terraform output vm_instances_info.
 ![Задание 6](./img/zd_6/2.png);
 ![Задание 6](./img/zd_6/3.png);
 ![Задание 6](./img/zd_6/4.png);
+![Задание 6](./img/zd_6/5.png);
